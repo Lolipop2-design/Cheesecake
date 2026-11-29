@@ -13,6 +13,10 @@ html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font-fam
 body{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;text-align:center}
 #start button{font-size:1.2rem;padding:16px 32px;border:0;border-radius:999px;background:var(--accent);color:#fff;cursor:pointer;box-shadow:0 6px 20px rgba(232,50,90,.4);animation:pulse 1.4s infinite}
 #start p{margin:0 0 20px;font-size:1.1rem}
+#start #env{background:none;box-shadow:none;padding:0;border-radius:0;animation:bob 1.6s ease-in-out infinite;line-height:1}
+#mail{display:block;font-size:min(28vw,6rem);transition:font-size .6s cubic-bezier(.3,1.5,.5,1)}
+#msg{font-weight:600;transition:opacity .25s;min-height:1.5em}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 #show{display:none;flex-direction:column;align-items:center;gap:20px}
 #show.on{display:flex;animation:pop .6s ease}
 .stage{position:relative;width:min(80vw,320px);aspect-ratio:3/4;margin:30px}
@@ -40,8 +44,8 @@ input{display:none}
 </head>
 <body>
 <div id="start">
-  <p>Someone made something for you 💌</p>
-  <button id="go">Tap to open</button>
+  <button id="env" aria-label="Open the mail"><span id="mail">✉️</span></button>
+  <p id="msg">Press to open the mail</p>
 </div>
 
 <div id="show">
@@ -70,10 +74,23 @@ input{display:none}
 </div>
 
 <script>
-document.getElementById('go').onclick=function(){
-  document.getElementById('start').style.display='none';
-  document.getElementById('show').classList.add('on');
-};
+(function(){
+  var step=0;
+  var texts=['Press to open the mail','Are you sure Rica?','Are you really really sure Rica??'];
+  var sizes=['min(28vw,6rem)','min(45vw,10rem)','min(62vw,14rem)'];
+  var msg=document.getElementById('msg'),mail=document.getElementById('mail');
+  document.getElementById('env').onclick=function(){
+    step++;
+    if(step>=3){
+      document.getElementById('start').style.display='none';
+      document.getElementById('show').classList.add('on');
+      return;
+    }
+    mail.style.fontSize=sizes[step];
+    msg.style.opacity=0;
+    setTimeout(function(){msg.textContent=texts[step];msg.style.opacity=1;},250);
+  };
+})();
 document.getElementById('file').onchange=function(e){
   var f=e.target.files&&e.target.files[0];
   if(!f)return;
